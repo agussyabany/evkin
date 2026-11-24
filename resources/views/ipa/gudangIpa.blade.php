@@ -295,8 +295,7 @@
                                                 <input type="number" class="form-control qty"
                                                     data-id_bahan="{{ $s->id_bahan }}"
                                                     data-id_satuan="{{ $s->bahan->id_satuan }}"
-                                                    max="{{ $s->stok }}" min="0" step="0.01"
-                                                    value="0">
+                                                    max="{{ $s->stok }}" min="0" value="0">
                                             </td>
                                         </tr>
                                     @endforeach
