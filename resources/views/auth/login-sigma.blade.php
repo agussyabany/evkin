@@ -49,7 +49,7 @@
                 </div>
 
                 <div class="brand-name">
-                    <h2>PERUMDAM TIRTA KENCANA</h2>
+                    <h2>PERUMDA TIRTA KENCANA</h2>
                     <span>KOTA SAMARINDA</span>
                 </div>
 
@@ -58,8 +58,8 @@
                 <div class="welcome-text">
                     <h1>Selamat Datang</h1>
                     <p>
-                        Silakan masuk untuk mengakses sistem
-                        Perumdam Tirta Kencana.
+                        Silakan masuk untuk mengakses SIGMA
+                        Perumda Tirta Kencana.
                     </p>
                 </div>
 
@@ -70,6 +70,10 @@
             </div>
 
             <div class="login-form-container">
+                <a href="{{ route('portal') }}" class="back-portal">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Kembali ke Portal</span>
+                </a>
 
                 <div class="form-heading">
                     <span class="heading-line"></span>
@@ -88,7 +92,7 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('login') }}">
+                <form method="POST" action="{{ route('sigma.login.submit') }}">
                     @csrf
 
                     <div class="form-group">
@@ -140,7 +144,7 @@
 
                 <div class="login-footer">
                     <span></span>
-                    <p>PERUMDAM TIRTA KENCANA</p>
+                    <p>PERUMDA TIRTA KENCANA</p>
                     <span></span>
                 </div>
 
@@ -154,7 +158,7 @@
         </section>
 
         <footer class="page-footer">
-            &copy; {{ date('Y') }} Perumdam Tirta Kencana Kota Samarinda
+            &copy; {{ date('Y') }} Perumda Tirta Kencana Kota Samarinda
         </footer>
 
     </main>
