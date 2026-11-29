@@ -136,41 +136,83 @@
 
         <div class="apps">
 
-            <a href="{{ route('sigma.login') }}" class="app-card sigma">
-                <div class="app-icon">
-                    <i class="fa-solid fa-warehouse"></i>
+            {{-- APLIKASI SIGMA --}}
+            @if (
+                !auth()->check() ||
+                    auth()->user()->hasAnyRole(['ipa', 'gudang', 'agus']))
+                <a href="{{ auth()->check() ? route('sigma.dashboard') : route('sigma.login') }}"
+                    class="app-card sigma">
+
+                    <div class="app-icon">
+                        <i class="fa-solid fa-warehouse"></i>
+                    </div>
+
+                    <h2>SIGMA</h2>
+
+                    <p>
+                        Sistem Informasi Gudang
+                        <br>
+                        Bahan Kimia IPA
+                    </p>
+
+                    <span class="app-button">
+                        {{ auth()->check() ? 'Buka SIGMA' : 'Masuk SIGMA' }}
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+            @else
+                <div class="app-card sigma" style="opacity:.55; cursor:not-allowed;">
+                    <div class="app-icon">
+                        <i class="fa-solid fa-warehouse"></i>
+                    </div>
+                    <h2>SIGMA</h2>
+                    <p>
+                        Sistem Informasi Gudang
+                        <br>
+                        Bahan Kimia IPA
+                    </p>
+                    <span class="app-button">Tidak Memiliki Akses</span>
                 </div>
+            @endif
 
-                <h2>SIGMA</h2>
+            {{-- APLIKASI EVKIN --}}
+            @if (
+                !auth()->check() ||
+                    auth()->user()->hasAnyRole(['spi', 'agus']))
+                <a href="{{ auth()->check() ? route('evkin.dashboard') : route('evkin.login') }}"
+                    class="app-card evkin">
 
-                <p>
-                    Sistem Informasi Gudang
-                    <br>
-                    Bahan Kimia IPA
-                </p>
+                    <div class="app-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
 
-                <span class="app-button">Masuk SIGMA
-                    <i class="fa-solid fa-arrow-right"></i>
-                </span>
-            </a>
+                    <h2>EVKIN</h2>
 
-            <a href="{{ route('evkin.login') }}" class="app-card evkin">
-                <div class="app-icon">
-                    <i class="fa-solid fa-chart-line"></i>
+                    <p>
+                        Sistem Informasi
+                        <br>
+                        Evaluasi Kinerja
+                    </p>
+
+                    <span class="app-button">
+                        {{ auth()->check() ? 'Buka EVKIN' : 'Masuk EVKIN' }}
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </span>
+                </a>
+            @else
+                <div class="app-card evkin" style="opacity:.55; cursor:not-allowed;">
+                    <div class="app-icon">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h2>EVKIN</h2>
+                    <p>
+                        Sistem Informasi
+                        <br>
+                        Evaluasi Kinerja
+                    </p>
+                    <span class="app-button">Tidak Memiliki Akses</span>
                 </div>
-
-                <h2>EVKIN</h2>
-
-                <p>
-                    Sistem Informasi
-                    <br>
-                    Evaluasi Kinerja
-                </p>
-
-                <span class="app-button">Masuk EVKIN
-                    <i class="fa-solid fa-arrow-right"></i>
-                </span>
-            </a>
+            @endif
 
         </div>
 
