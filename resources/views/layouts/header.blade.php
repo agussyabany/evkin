@@ -321,23 +321,7 @@
                                 @if (Auth::user()->hasAnyRole(['agus', 'ipa']))
 
                         <li class="nav-header">OPERASIONAL IPA</li>
-                        {{-- STOK OPNAME IPA --}}
-                        @if (Auth::user()->jabatan == 2 && Auth::user()->ipa)
-
-                            <li class="nav-item">
-                                <a href="{{ route('stok-opname-ipa.index') }}"
-                                    class="nav-link {{ request()->is('stok-opname-ipa*') ? 'active' : '' }}">
-
-                                    <i class="nav-icon fas fa-clipboard-check"></i>
-
-                                    <p>
-                                        Stok Opname IPA
-                                        <span class="right badge badge-success">Opname</span>
-                                    </p>
-                                </a>
-                            </li>
-
-                        @endif
+                        
 
                         {{-- STOK IPA --}}
                         <li class="nav-item">
@@ -384,6 +368,24 @@
                                 <p>Minimum Stok IPA</p>
                             </a>
                         </li>
+
+                        {{-- STOK OPNAME IPA --}}
+                        @if (Auth::user()->jabatan == 2 && Auth::user()->ipa)
+
+                            <li class="nav-item">
+                                <a href="{{ route('stok-opname-ipa.index') }}"
+                                    class="nav-link {{ request()->is('stok-opname-ipa*') ? 'active' : '' }}">
+
+                                    <i class="nav-icon fas fa-clipboard-check"></i>
+
+                                    <p>
+                                        Stok Opname IPA
+                                        <span class="right badge badge-success">Opname</span>
+                                    </p>
+                                </a>
+                            </li>
+
+                        @endif
 
                     @endif
 
