@@ -152,21 +152,55 @@ $(document).ready(function () {
 
     });
     //SUBMIT DRAFT
-    $('#btn-kirim').on('click', function () {
+    // $('#btn-kirim').on('click', function () {
+
+    //     if (!noPermintaan) {
+    //         alert('Belum ada bahan yang diminta');
+    //         return;
+    //     }
+
+    //     $.post('/permintaan/submit', {
+    //         _token: $('meta[name="csrf-token"]').attr('content'),
+    //         no_permintaan: noPermintaan
+    //     }, function (res) {
+    //         alert('Permintaan berhasil diajukan');
+    //         // 🔥 REDIRECT KE HALAMAN DATA PERMINTAAN
+    //         window.location.href = '/dataMinta';
+    //     });
+    // });
+        $('#btn-kirim').on('click', function () {
 
         if (!noPermintaan) {
             alert('Belum ada bahan yang diminta');
             return;
         }
 
+        // Ambil keterangan (boleh kosong)
+        let keterangan = ($('#keterangan').val() || '').trim();
+
+        let tombol = $(this);
+        tombol.prop('disabled', true).text('Mengirim...');
+        console.log('No Permintaan:', noPermintaan);
+        console.log('Keterangan:', keterangan);
         $.post('/permintaan/submit', {
             _token: $('meta[name="csrf-token"]').attr('content'),
-            no_permintaan: noPermintaan
+            no_permintaan: noPermintaan,
+            keterangan: keterangan
         }, function (res) {
+
             alert('Permintaan berhasil diajukan');
-            // 🔥 REDIRECT KE HALAMAN DATA PERMINTAAN
+
             window.location.href = '/dataMinta';
+
+        }).fail(function (xhr) {
+
+            let pesan = xhr.responseJSON?.message || 'Gagal mengajukan permintaan';
+
+            alert(pesan);
+            tombol.prop('disabled', false).text('KIRIM');
+
         });
+
     });
 
     let isSubmitting = false;
@@ -216,6 +250,7 @@ $(document).ready(function () {
             // ===============================
             $('#m_no_transaksi').text(res.header.no_permintaan);
             $('#m_tanggal').text(res.header.created_at);
+            $('#m_keterangan').text(res.header.keterangan);
             let statusId = parseInt(res.header.status_relasi.id);
 
             let badgeStatus = '';

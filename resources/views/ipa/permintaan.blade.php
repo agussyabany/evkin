@@ -35,6 +35,7 @@
                                     <th class="text-center">IPA</th>
                                     <th class="text-center">DAJUKAN OLEH</th>
                                     <th class="text-center">TANGGAL DIAJUKAN</th>
+                                    <th class="text-center">KETERANGAN</th>
                                     <th class="text-center">STATUS</th>
                                     <th class="text-center">TANGGAL UPDATE PROSES</th>
                                     <th class="text-center">DETAIL</th>
@@ -48,16 +49,26 @@
                                         <td>{{ $item->ipa->nama_ipa }}</td>
                                         <td>{{ $item->user->name }}</td>
                                         <td>{{ $item->created_at }}</td>
-                                        <td class="text-center">
-                                            @if ($item->statusRelasi->nama_status == 'DITERIMA')
-                                                <span class="badge badge-success">
-                                                    {{ $item->statusRelasi->nama_status }}
-                                                </span>
-                                            @else
-                                                <span class="badge badge-warning">
-                                                    {{ $item->statusRelasi->nama_status }}
-                                                </span>
-                                            @endif
+                                        
+                                        <td>
+                                            {{ $item->keterangan ?: '-' }}
+                                        </td>
+                                       <td class="text-center">
+                                            @php
+                                                $status = $item->statusRelasi->nama_status ?? '';
+
+                                                $badgeClass = match ($status) {
+                                                    'DIAJUKAN ASMAN IPA'       => 'badge-warning',
+                                                    'DISETUJUI ASMAN GUDANG'   => 'badge-info',
+                                                    'DIKIRIM'                  => 'badge-primary',
+                                                    'DITERIMA'                 => 'badge-success',
+                                                    default                    => 'badge-secondary',
+                                                };
+                                            @endphp
+
+                                            <span class="badge {{ $badgeClass }}">
+                                                {{ $status ?: '-' }}
+                                            </span>
                                         </td>
                                         <td class="text-center">
                                             {{ $item->logTerakhir?->created_at ? $item->logTerakhir->created_at->format('d-m-Y H:i:s') : '-' }}
@@ -88,7 +99,36 @@
                             </tbody>
                         </table>
                     </div>
+                            <!-- LEGENDA STATUS PERMINTAAN -->
+                        <div class="mt-3 mb-2">
+                            <strong class="text-light">Keterangan Status:</strong>
+
+                            <div class="d-flex flex-wrap align-items-center mt-2" style="gap: 15px;">
+
+                                <span>
+                                    <span class="badge badge-warning">DIAJUKAN ASMEN IPA</span>
+                                    <small class="text-light ml-1">Permintaan diajukan IPA</small>
+                                </span>
+
+                                <span>
+                                    <span class="badge badge-info">DISETUJUI ASMEN GUDANG</span>
+                                    <small class="text-light ml-1">Permintaan disetujui Gudang</small>
+                                </span>
+
+                                <span>
+                                    <span class="badge badge-primary">DIKIRIM</span>
+                                    <small class="text-light ml-1">Barang sedang/dalam proses pengiriman</small>
+                                </span>
+
+                                <span>
+                                    <span class="badge badge-success">DITERIMA</span>
+                                    <small class="text-light ml-1">Barang telah diterima IPA</small>
+                                </span>
+
+                            </div>
+                        </div>
                 </div>
+                               
 
 
 
@@ -138,6 +178,7 @@
                                         <th width="20%">TANGGAL</th>
                                         <td id="m_tanggal"></td>
                                     </tr>
+                                    
                                 </table>
 
                             </div>
@@ -166,6 +207,10 @@
 
                                                 </td>
                                             </tr>
+                                            <tr>
+                                                <th width="20%">KETERANGAN</th>
+                                                <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
+                                            </tr>
                                         @endif
                                     @endrole
                                     @role(['agus', 'gudang'])
@@ -187,6 +232,10 @@
 
                                                 </td>
                                             </tr>
+                                            <tr>
+                                                <th width="20%">KETERANGAN</th>
+                                                <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
+                                            </tr>
                                         @endif
                                     @endrole
                                     @role(['agus', 'gudang'])
@@ -207,6 +256,10 @@
                                                     </form>
 
                                                 </td>
+                                            </tr>
+                                            <tr>
+                                                <th width="20%">KETERANGAN</th>
+                                                <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
                                             </tr>
                                         @endif
                                     @endrole

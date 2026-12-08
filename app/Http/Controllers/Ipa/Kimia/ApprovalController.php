@@ -29,7 +29,9 @@ class ApprovalController extends Controller
             );
         }
     ])
-    ->where('status', '!=', 0);
+    ->where('status', '!=', 0)
+    ->orderByDesc('updated_at')
+    ->orderByDesc('created_at');
 
     if (Auth::user()->hasAnyRole(['gudang'])) {
         $permintaan = $query->get();

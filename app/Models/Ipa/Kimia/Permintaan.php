@@ -15,7 +15,8 @@ class Permintaan extends Model
         'no_permintaan',
         'id_ipa',
         'user_id',
-        'status'
+        'status',
+        'keterangan'
     ];
 
     public function details()

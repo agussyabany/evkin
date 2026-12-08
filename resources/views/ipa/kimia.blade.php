@@ -106,10 +106,27 @@
                                     </tr>
                                 </tbody>
                             </table><br>
+                                <div class="form-group mt-3">
+                                    <label for="keterangan">
+                                        Keterangan Permintaan
+                                        <small class="text-muted">(Opsional)</small>
+                                    </label>
+
+                                    <textarea
+                                        id="keterangan"
+                                        name="keterangan"
+                                        class="form-control"
+                                        rows="3"
+                                        maxlength="2000"
+                                        placeholder="Tuliskan keterangan atau alasan permintaan bahan kimia..."
+                                    ></textarea>
+                            </div>
                             <div class="float-right">
                                 <button class="btn btn-outline-info" id="btn-kirim">KIRIM</button>
                             </div>
+                        
                         </div>
+                        
                     </div>
                 </div>
 
