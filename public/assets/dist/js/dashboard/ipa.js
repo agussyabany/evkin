@@ -424,22 +424,23 @@ $(document).ready(function () {
                             // =============================
 
                             tdJumlah = `
-                            <td class="text-center">
-                                <input type="number"
-                                    class="form-control form-control-sm qty-adjust"
-                                    data-detail="${item.id}"
-                                    data-ukuran="${item.bahan.ukuran}"
-                                    max="${stokGudang}"
-                                    min="0"
-                                    value="${item.qty}">
-                                
-                            </td>
-                        `;
+                                <td class="text-center">
+                                    <input type="number"
+                                        class="form-control form-control-sm qty-adjust"
+                                        data-detail="${item.id}"
+                                        data-qty-awal="${item.qty}"
+                                        data-ukuran="${item.bahan.ukuran}"
+                                        max="${stokGudang}"
+                                        min="0"
+                                        value="${item.qty}">
+                                </td>
+                            `;
+
                             tdKet = `
-                        <td class="text-center text-default font-weight-bold">
-                            -
-                        </td>
-                    `;
+                                <td class="text-center td-keterangan">
+                                    <span class="text-muted ket-default">-</span>
+                                </td>
+                            `;
                             tdReal = `
                         <td class="text-center text-success font-weight-bold">${item.real}
                         </td>
@@ -612,22 +613,33 @@ $(document).ready(function () {
 
         $(document).on('input', '.qty-adjust', function () {
 
-            let qty = parseFloat($(this).val()) || 0;
-            let max = parseFloat($(this).attr('max'));
-            let ukuran = $(this).data('ukuran');
+            let input = $(this);
+            let qtyBaru = parseFloat(input.val()) || 0;
+            let qtyAwal = parseFloat(input.data('qty-awal')) || 0;
 
-            // 🔒 AMANKAN JIKA LEBIH
-            if (qty > max) {
-                qty = max;
-                $(this).val(max);
+            let tdKet = input.closest('tr').find('.td-keterangan');
+
+            // Hitung ulang kilogram
+            let ukuran = parseFloat(input.data('ukuran')) || 0;
+            input.closest('tr').find('.kg-text').text(qtyBaru * ukuran);
+
+            // Jika jumlah berubah, tampilkan textbox keterangan
+            if (qtyBaru !== qtyAwal) {
+
+                if (tdKet.find('.input-keterangan-gudang').length === 0) {
+                    tdKet.html(`
+                        <input type="text"
+                            class="form-control form-control-sm input-keterangan-gudang"
+                            placeholder="Alasan perubahan..."
+                            maxlength="1000">
+                    `);
+                }
+
+            } else {
+                tdKet.html(`
+                    <span class="text-muted ket-default">-</span>
+                `);
             }
-
-            let kg = qty * ukuran;
-
-            $(this)
-                .closest('tr')
-                .find('.kg-text')
-                .text(kg);
         });
 
         $(document).on('change', '.sel-kondisi', function () {
@@ -740,7 +752,9 @@ $(document).ready(function () {
 
                 $.each(detail.keterangans, function (i, ket) {
 
-                    const keteranganText = formatKeteranganByTahap(ket, detail);
+                    const keteranganText = ket.keterangan?.trim()
+                        ? ket.keterangan
+                        : formatKeteranganByTahap(ket, detail);
 
                     html += `
                 <tr>
@@ -795,48 +809,73 @@ $(document).ready(function () {
             return;
         }
         let items = [];
+        let valid = true;
 
         $('#tblDetailMinta tr').each(function () {
 
-            let detailId = $(this).data('detail-id');
-            if (!detailId) return; // skip header / kosong
+            let row = $(this);
+            let detailId = row.data('detail-id');
 
-            let qtyInput = $(this).find('.qty-adjust');
-            let qtyAwal = $(this).data('qty-awal');
+            if (!detailId) return;
+
+            let qtyInput = row.find('.qty-adjust');
+            let qtyAwal = parseFloat(row.data('qty-awal')) || 0;
 
             let qtyFinal = qtyInput.length
                 ? parseFloat(qtyInput.val()) || 0
                 : qtyAwal;
 
-            let ket = $(this).find('.text-danger').length
-                ? 'Stok Kurang'
-                : null;
+            let keterangan = row.find('.input-keterangan-gudang').val() || '';
+
+            // Jika jumlah berubah, keterangan wajib diisi
+            if (qtyFinal !== qtyAwal && !keterangan.trim()) {
+                alert('Mohon isi alasan perubahan jumlah bahan.');
+                row.find('.input-keterangan-gudang').focus();
+                valid = false;
+                return false;
+            }
 
             items.push({
                 detail_id: detailId,
                 qty: qtyFinal,
-                ket: ket
+                keterangan: keterangan.trim()
             });
         });
 
-        $.ajax({
-            url: '/permintaan/' + currentPermintaanId + '/kirim',
-            type: 'POST',
-            data: {
-                _token: $('meta[name="csrf-token"]').attr('content'),
-                items: items
-            },
-            success: function (res) {
-                alert(res.message);
+        if (!valid) return;
 
-                window.open(
-                    '/permintaan/' + currentPermintaanId + '/surat-jalan',
-                    '_blank'
-                );
-                location.reload();
-            }
-        });
+                $.ajax({
+                        url: '/permintaan/' + currentPermintaanId + '/kirim',
+                        type: 'POST',
+                        data: {
+                            _token: $('meta[name="csrf-token"]').attr('content'),
+                            items: items
+                        },
+                        success: function (res) {
 
+                            alert(res.message);
+
+                            window.open(
+                                '/permintaan/' + currentPermintaanId + '/surat-jalan',
+                                '_blank'
+                            );
+
+                            location.reload();
+                        },
+                        error: function (xhr) {
+
+                            let pesan = xhr.responseJSON?.message
+                                || 'Gagal memproses pengiriman.';
+
+                            if (xhr.responseJSON?.errors) {
+                                pesan = Object.values(xhr.responseJSON.errors)
+                                    .flat()
+                                    .join('\n');
+                            }
+
+                            alert(pesan);
+                        }
+                    });
 
     });
 

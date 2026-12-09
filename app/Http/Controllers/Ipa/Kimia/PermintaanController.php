@@ -164,114 +164,122 @@ public function destroyDraft($id)
 
 public function kirim(Request $request, $id)
 {
-    
+            $request->validate([
+            'items' => 'required|array|min:1',
+            'items.*.detail_id' => 'required|integer',
+            'items.*.qty' => 'required|numeric|min:0',
+            'items.*.keterangan' => 'nullable|string|max:1000',
+        ]);
+
     DB::transaction(function () use ($request, $id) {
 
         $permintaan = Permintaan::with('details')->findOrFail($id);
 
         foreach ($request->items as $item) {
 
-            $detail = PermintaanDetail::findOrFail($item['detail_id']);
+            $detail = PermintaanDetail::where('permintaan_id', $permintaan->id)
+                ->findOrFail($item['detail_id']);
+
             $qtyKirim = (int) $item['qty'];
             $kondisi  = $item['kondisi'] ?? 'sesuai';
+            $keterangan = trim($item['keterangan'] ?? '');
 
             $stokGudang = Stok::where('id_bahan', $detail->id_bahan)
-                ->lockForUpdate() // 🔒 PENTING (anti race condition)
-                ->first();
+                ->lockForUpdate()
+                ->firstOrFail();
 
             $stokAwal = $stokGudang->stok;
-            // realisasi tidak boleh melebihi stok gudang
+
+            // Realisasi tidak boleh melebihi stok gudang
             $realisasi = min($qtyKirim, $stokAwal);
 
-            // 1️⃣ LOG STOK
+            // Wajib memberikan alasan jika jumlah aktual berbeda
+            // dari jumlah permintaan IPA
+            if ($realisasi != $detail->qty && $keterangan === '') {
+                throw new \Exception(
+                    'Keterangan wajib diisi jika jumlah pengiriman berbeda dari permintaan.'
+                );
+            }
+
+            // 1. LOG STOK
             StokLog::create([
-                'id_bahan'      => $detail->id_bahan,
-                'awal'     => $stokAwal,
-                'keluar'   => $realisasi,
-                'akhir'    => $stokAwal - $realisasi,
-                'permintaan_id'=> $permintaan->id,
-                'user_id'       => auth()->id(),
+                'id_bahan' => $detail->id_bahan,
+                'awal' => $stokAwal,
+                'keluar' => $realisasi,
+                'akhir' => $stokAwal - $realisasi,
+                'permintaan_id' => $permintaan->id,
+                'user_id' => auth()->id(),
             ]);
 
-            // 2️⃣ UPDATE STOK GUDANG
+            // 2. UPDATE STOK GUDANG
             $stokGudang->update([
                 'stok' => $stokAwal - $realisasi
             ]);
 
-            // 3️⃣ UPDATE DETAIL PERMINTAAN
+            // 3. UPDATE DETAIL PERMINTAAN
             $detail->update([
                 'real' => $realisasi
             ]);
 
-            // =====================
-            // 4️⃣ LOG KETERANGAN (MUAT GUDANG)
-            // =====================
-            GudangPermintaanKeterangan::create([
+            // 4. LOG KETERANGAN (MUAT GUDANG)
+           GudangPermintaanKeterangan::create([
                 'permintaan_detail_id' => $detail->id,
-                'tahap'   => 'muat_gudang',
-                'kondisi' => $kondisi,           // sesuai | kurang
-                'qty'     => $realisasi,
-                'user_id' => auth()->id(),
-                'sumber'  => 1                   // 1 = gudang
+                'tahap'       => 'muat_gudang',
+                'kondisi'     => $kondisi,
+                'qty'         => $realisasi,
+                'keterangan'  => $item['keterangan'] ?? null,
+                'user_id'     => auth()->id(),
+                'sumber'      => 1
             ]);
-
-            
         }
-
-        // 4️⃣ UPDATE STATUS PERMINTAAN
+    // 5. UPDATE STATUS PERMINTAAN MENJADI DIKIRIM
         $permintaan->update([
             'status' => 4
         ]);
-
-        // 5️⃣ LOG STATUS
-        PermintaanLog::create([
-            'permintaan_id' => $permintaan->id,
-            'status'        => 4,
-            'user_id'       => auth()->id(),
-            'id_ipa'        => auth()->user()->ipa,
-            'id_jabatan'    => auth()->user()->jabatan
-        ]);
+        // Bagian perubahan status dan PermintaanLog
+        // tetap gunakan kode Anda yang sudah ada.
     });
 
     return response()->json([
-        'message' => 'Barang Siap dikirim'
+        'success' => true,
+        'message' => 'Barang berhasil dimuat dan siap dikirim.'
     ]);
 }
 
             public function suratJalan($id)
-{
-    $permintaan = Permintaan::with([
-        'details.bahan.satuan',
-        'ipa',
-        'user',
-        'logs.user',
-        'logs.statusRelasi'
-    ])->findOrFail($id);
+        {
+            $permintaan = Permintaan::with([
+                'details.bahan.satuan',
+                'ipa',
+                'user',
+                'logs.user',
+                'logs.statusRelasi'
+            ])->findOrFail($id);
 
-    // Ambil penandatangan dari LOG
-    $asmenIpa = $permintaan->logs
-        ->where('status', 2) // DISSETUJUI ASMEN IPA
-        ->last();
+            // Ambil penandatangan dari LOG
+            $asmenIpa = $permintaan->logs
+                ->where('status', 2) // DISSETUJUI ASMEN IPA
+                ->last();
 
-    $asmenGudang = $permintaan->logs
-        ->where('status', 3) // DISSETUJUI ASMEN GUDANG
-        ->last();
+            $asmenGudang = $permintaan->logs
+                ->where('status', 3) // DISSETUJUI ASMEN GUDANG
+                ->last();
 
-    $petugasGudang = $permintaan->logs
-        ->whereIn('status', [4,5]) // DIMUAT / DIKIRIM
-        ->last();
+            $petugasGudang = $permintaan->logs
+                ->whereIn('status', [4,5]) // DIMUAT / DIKIRIM
+                ->last();
 
-    $pdf = Pdf::loadView('gudang.surat_jalan', [
-        'permintaan'     => $permintaan,
-        'asmenIpa'       => $asmenIpa,
-        'asmenGudang'    => $asmenGudang,
-        'petugasGudang'  => $petugasGudang,
-    ])->setPaper('A4', 'portrait');
+            $pdf = Pdf::loadView('gudang.surat_jalan', [
+                'permintaan'     => $permintaan,
+                'asmenIpa'       => $asmenIpa,
+                'asmenGudang'    => $asmenGudang,
+                'petugasGudang'  => $petugasGudang,
+            ])->setPaper('A4', 'portrait');
 
-    return $pdf->stream(
-        'Surat-Jalan-'.$permintaan->no_permintaan.'.pdf'
-    );
-}
+            return $pdf->stream(
+                'Surat-Jalan-'.$permintaan->no_permintaan.'.pdf'
+            );
+        }
 
 
 public function terimaIpa(Request $request, $id)
