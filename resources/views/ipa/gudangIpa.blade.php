@@ -159,6 +159,7 @@
                                         <th style="width: 140px">Status</th>
                                         <th style="width: 130px">Stok Minimum</th>
                                         <th style="width: 120px">Kartu Stok</th>
+                                        <th style="width: 120px">Tambah Stok</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabelStok">
@@ -209,11 +210,25 @@
                                                 {{ number_format($batasMinimum, 2, ',', '.') }}
                                             </td>
                                             <td class="text-center">
-                                                <a href="{{ route('ipa.kartu-stok', $item->id_bahan) }}"
-                                                    class="btn btn-info btn-sm">
-                                                    <i class="fas fa-eye"></i> Lihat
-                                                </a>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    
+                                                    <a href="{{ route('ipa.kartu-stok', $item->id_bahan) }}"
+                                                        class="btn btn-info"
+                                                        title="Lihat kartu stok">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </div>
                                             </td>
+                                            <td><button type="button"
+                                                        class="btn btn-success btn-add"
+                                                        data-id="{{ $item->id_bahan }}"
+                                                        data-nama="{{ $item->bahan->nama_bahan ?? '-' }}"
+                                                        data-satuan="{{ $item->bahan->satuan->nama_satuan ?? '-' }}"
+                                                        data-ukuran="{{ $item->bahan->ukuran ?? 0 }}"
+                                                        data-stok="{{ $item->stok_gudang ?? 0 }}"
+                                                        title="Tambah ke keranjang permintaan">
+                                                        <i class="fas fa-plus"></i>
+                                                    </button></td>
                                         </tr>
                                     @empty
                                         <tr>
@@ -232,6 +247,57 @@
                         </div>
                         <small class="text-muted">*Total berat dihitung dari ukuran bahan dikalikan jumlah stok. Pastikan
                             nilai ukuran pada master bahan sudah menggunakan satuan kilogram yang konsisten.</small>
+
+                        {{-- Keranjang permintaan bahan kimia --}}
+                        <div class="card card-outline card-info mt-4" id="cart-permintaan">
+                            <div class="card-header">
+                                <h3 class="card-title">
+                                    <i class="fas fa-shopping-cart mr-1"></i> Keranjang Permintaan Bahan
+                                </h3>
+                            </div>
+                            <div class="card-body">
+                                <div id="cart-header" class="alert alert-info d-none">
+                                    <strong>Keranjang Permintaan Bahan</strong>
+                                    <div>No. Permintaan: <span id="no-permintaan">-</span></div>
+                                    <div>IPA: {{ Auth::user()->ipaRelasi->nama_ipa }}</div>
+                                    <div>Peminta: {{ Auth::user()->name }}</div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered table-hover">
+                                        <thead class="thead-light">
+                                            <tr class="text-center">
+                                                <th style="width:60px">No.</th>
+                                                <th>Bahan</th>
+                                                <th style="width:160px">Jumlah</th>
+                                                <th style="width:130px">Satuan</th>
+                                                <th style="width:150px">Kilogram</th>
+                                                <th style="width:90px">Hapus</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="cart-body">
+                                            <tr id="cart-empty">
+                                                <td colspan="6" class="text-center text-muted">
+                                                    Belum ada bahan yang dipilih.
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="form-group mt-3">
+                                    <label for="keterangan">Keterangan Permintaan <small class="text-muted">(Opsional)</small></label>
+                                    <textarea id="keterangan" class="form-control" rows="2"
+                                        placeholder="Tuliskan keterangan atau alasan permintaan bahan kimia..."></textarea>
+                                </div>
+
+                                <div class="text-right">
+                                    <button type="button" id="btn-kirim" class="btn btn-success" disabled>
+                                        <i class="fas fa-paper-plane mr-1"></i> Kirim Permintaan
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
