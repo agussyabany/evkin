@@ -23,15 +23,17 @@ $(document).ready(function () {
 
         //munculkan header saat klik pertama
         if (!noPermintaan) {
-            $.get('/permintaan/draft', function (res) {
-                noPermintaan = res.no_permintaan
-            })
-
-
-            //'PR-'.now()->format('Ymd')
-            $('#no-permintaan').text(noPermintaan);
             $('#cart-header').removeClass('d-none');
             $('#cart-empty').remove();
+
+            $.get('/permintaan/draft', function (res) {
+                noPermintaan = res.no_permintaan;
+
+                $('#no-permintaan').text(noPermintaan);
+
+            }).fail(function () {
+                alert('Gagal membuat draft permintaan bahan.');
+            });
         }
 
         let id = $(this).data('id');
@@ -91,17 +93,17 @@ $(document).ready(function () {
         let lastQty = parseFloat(input.data('last')) || 0;
 
         // ❌ VALIDASI STOK
-        if (qty > stok) {
-            alert('Permintaan tidak boleh melebihi stok gudang utama');
+        // if (qty > stok) {
+        //     alert('Permintaan tidak boleh melebihi stok gudang utama');
 
-            // kembalikan ke nilai sebelumnya
-            input.val(lastQty);
-            input.addClass('is-invalid');
+        //     // kembalikan ke nilai sebelumnya
+        //     input.val(lastQty);
+        //     input.addClass('is-invalid');
 
-            let kg = lastQty * ukuran;
-            $('#kg-' + id).text(kg);
-            return;
-        }
+        //     let kg = lastQty * ukuran;
+        //     $('#kg-' + id).text(kg);
+        //     return;
+        // }
 
         // ✅ VALID
         input.removeClass('is-invalid');

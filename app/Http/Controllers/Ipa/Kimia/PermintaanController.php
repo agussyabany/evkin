@@ -117,22 +117,46 @@ public function deleteCart(Request $request)
 //     return response()->json(['success' => true]);
 // }
     public function submit(Request $request)
-    {
-        $request->validate([
-            'no_permintaan' => 'required|string',
-            'keterangan' => 'nullable|string|max:2000',
-        ]);
+{
+    $request->validate([
+        'no_permintaan' => 'required|string',
+        'keterangan' => 'nullable|string|max:2000',
+    ]);
+
+    return \DB::transaction(function () use ($request) {
 
         $permintaan = Permintaan::where('no_permintaan', $request->no_permintaan)
             ->where('user_id', auth()->id())
             ->where('status', 0)
+            ->lockForUpdate()
             ->firstOrFail();
 
+        // Hapus detail bahan yang jumlahnya 0 atau NULL
+        $permintaan->details()
+            ->where(function ($query) {
+                $query->where('qty', '<=', 0)
+                    ->orWhereNull('qty');
+            })
+            ->delete();
+
+        // Pastikan masih ada bahan yang benar-benar diminta
+        $adaDetail = $permintaan->details()
+            ->where('qty', '>', 0)
+            ->exists();
+
+        if (!$adaDetail) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'items' => 'Permintaan tidak dapat diajukan karena belum ada bahan dengan jumlah lebih dari 0.',
+            ]);
+        }
+
+        // Update permintaan
         $permintaan->update([
             'keterangan' => $request->keterangan,
             'status' => 2,
         ]);
 
+        // Catat riwayat status
         PermintaanLog::create([
             'permintaan_id' => $permintaan->id,
             'status'        => 2,
@@ -145,7 +169,8 @@ public function deleteCart(Request $request)
             'success' => true,
             'message' => 'Permintaan berhasil diajukan.',
         ]);
-    }
+    });
+}
 
 public function destroyDraft($id)
 {

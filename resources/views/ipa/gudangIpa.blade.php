@@ -159,7 +159,7 @@
                                         <th style="width: 140px">Status</th>
                                         <th style="width: 130px">Stok Minimum</th>
                                         <th style="width: 120px">Kartu Stok</th>
-                                        <th style="width: 120px">Tambah Stok</th>
+                                        <th style="width: 120px">Tambah Permintaan</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tabelStok">
@@ -210,25 +210,28 @@
                                                 {{ number_format($batasMinimum, 2, ',', '.') }}
                                             </td>
                                             <td class="text-center">
-                                                <div class="btn-group btn-group-sm" role="group">
-                                                    
-                                                    <a href="{{ route('ipa.kartu-stok', $item->id_bahan) }}"
+                                                <a href="{{ route('ipa.kartu-stok', $item->id_bahan) }}"
                                                         class="btn btn-info"
                                                         title="Lihat kartu stok">
                                                         <i class="fas fa-eye"></i>
                                                     </a>
-                                                </div>
+                                                
                                             </td>
-                                            <td><button type="button"
+                                            <td>
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button"
                                                         class="btn btn-success btn-add"
                                                         data-id="{{ $item->id_bahan }}"
                                                         data-nama="{{ $item->bahan->nama_bahan ?? '-' }}"
                                                         data-satuan="{{ $item->bahan->satuan->nama_satuan ?? '-' }}"
                                                         data-ukuran="{{ $item->bahan->ukuran ?? 0 }}"
-                                                        data-stok="{{ $item->stok_gudang ?? 0 }}"
+                                                        data-stok="{{ $item->stok }}"
                                                         title="Tambah ke keranjang permintaan">
                                                         <i class="fas fa-plus"></i>
-                                                    </button></td>
+                                                    </button>
+                                                   
+                                                </div>     
+                                            </td>
                                         </tr>
                                     @empty
                                         <tr>
@@ -256,11 +259,18 @@
                                 </h3>
                             </div>
                             <div class="card-body">
-                                <div id="cart-header" class="alert alert-info d-none">
-                                    <strong>Keranjang Permintaan Bahan</strong>
-                                    <div>No. Permintaan: <span id="no-permintaan">-</span></div>
-                                    <div>IPA: {{ Auth::user()->ipaRelasi->nama_ipa }}</div>
-                                    <div>Peminta: {{ Auth::user()->name }}</div>
+                                <div class="card mt-4 d-none" id="cart-header">
+                                    <div class="card-header bg-info text-white">
+                                        <strong>Keranjang Permintaan Bahan</strong>
+                                        <div class="small mt-1">
+                                            No Permintaan :
+                                            <span id="no-permintaan">-</span><br>
+                                            IPA :
+                                            <span id="nama-ipa">{{ auth()->user()->ipaRelasi->nama_ipa }}</span><br>
+                                            Peminta :
+                                            <span id="nama-user">{{ auth()->user()->name }}</span>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="table-responsive">
@@ -287,12 +297,13 @@
 
                                 <div class="form-group mt-3">
                                     <label for="keterangan">Keterangan Permintaan <small class="text-muted">(Opsional)</small></label>
-                                    <textarea id="keterangan" class="form-control" rows="2"
+                                    <textarea id="keterangan" name="keterangan" class="form-control" rows="3"
+                                        maxlength="2000"
                                         placeholder="Tuliskan keterangan atau alasan permintaan bahan kimia..."></textarea>
                                 </div>
 
                                 <div class="text-right">
-                                    <button type="button" id="btn-kirim" class="btn btn-success" disabled>
+                                    <button type="button" id="btn-kirim" class="btn btn-outline-info">
                                         <i class="fas fa-paper-plane mr-1"></i> Kirim Permintaan
                                     </button>
                                 </div>

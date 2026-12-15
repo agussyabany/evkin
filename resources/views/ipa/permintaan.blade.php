@@ -93,9 +93,7 @@
                                         </td>
                                     </tr>
                                 @endforeach
-
-
-
+                            
                             </tbody>
                         </table>
                     </div>
@@ -128,27 +126,10 @@
                             </div>
                         </div>
                 </div>
-                               
-
-
-
-
-            </fieldset><br>
-
-
-
-
-
-
-
-
-
-
-        </div>
+             </fieldset><br>
+            </div>
     </div>
-
-
-
+    
     <div class="modal fade" id="modalDetailMinta" tabindex="-1">
         <div class="modal-dialog modal-lg ">
             <div class="modal-content">
@@ -188,57 +169,13 @@
                                         <th>STATUS</th>
                                         <td id="m_status"></td>
                                     </tr>
-                                    @role(['agus', 'ipa'])
-                                        @if (Auth::user()->jabatan == 2)
-                                            <tr>
-                                                <th>DIAJUKAN ASMEN IPA</th>
-                                                <td>
-
-
-
-                                                    <form method="POST" id="formApprove" action=""
-                                                        onsubmit="return confirm('Setujui permintaan ini?')">
-                                                        @csrf
-                                                        <input type="hidden" value="2" name="status">
-                                                        <button class="btn btn-outline-success btn-sm" id="btn-asmen-ipa">
-                                                            PROSES
-                                                        </button>
-                                                    </form>
-
-                                                </td>
-                                            </tr>
-                                            <tr>
+                                    
+                                    <tr>
                                                 <th width="20%">KETERANGAN</th>
                                                 <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
-                                            </tr>
-                                        @endif
-                                    @endrole
-                                    @role(['agus', 'gudang'])
-                                        @if (Auth::user()->jabatan == 2)
-                                            <tr>
-                                                <th>PERSETUJUAN <br> ASMAN GUDANG</th>
-                                                <td>
-
-
-
-                                                    <form method="POST" id="formApprove" action=""
-                                                        onsubmit="return confirm('Setujui permintaan ini?')">
-                                                        @csrf
-                                                        <input type="hidden" value="3" name="status">
-                                                        <button class="btn btn-outline-success btn-sm" id="btn-asmen-gd">
-                                                            PROSES
-                                                        </button>
-                                                    </form>
-
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th width="20%">KETERANGAN</th>
-                                                <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
-                                            </tr>
-                                        @endif
-                                    @endrole
-                                    @role(['agus', 'gudang'])
+                                    </tr>
+                                    
+                                    {{-- @role(['agus', 'gudang'])
                                         @if (Auth::user()->jabatan == 1)
                                             <tr>
                                                 <th>DIMUAT</th>
@@ -262,7 +199,7 @@
                                                 <td id="m_keterangan" style="white-space: pre-wrap;">-</td>
                                             </tr>
                                         @endif
-                                    @endrole
+                                    @endrole --}}
                                 </table>
 
                             </div>
@@ -351,6 +288,18 @@
                             </div>
                         @endif
                     @endrole
+                    @role(['agus', 'gudang'])
+                                        @if (Auth::user()->jabatan == 2)
+                                        <form method="POST" id="formApprove" action=""
+                                                        onsubmit="return confirm('Setujui permintaan ini?')">
+                                                        @csrf
+                                                        <input type="hidden" value="3" name="status">
+                                                        <button class="btn btn-outline-success btn-sm" id="btn-asmen-gd">
+                                                            PROSES
+                                                        </button>
+                                                    </form>
+                                                @endif
+                                    @endrole
                     <a href="#" id="btnPrintPermintaan" target="_blank" class="btn btn-danger">
                         <i class="fas fa-print"></i> Cetak Permintaan
                     </a>
