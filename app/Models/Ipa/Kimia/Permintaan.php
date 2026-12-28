@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+
 class Permintaan extends Model
 {
     use HasFactory;
@@ -52,6 +53,10 @@ class Permintaan extends Model
     {
         return $this->hasOne(PermintaanLog::class, 'permintaan_id')
             ->latestOfMany();
+    }
+    public function logKeterangan()
+    {
+        return $this->hasMany(GudangPermintaanKeterangan::class, 'permintaan_id');
     }
 
 

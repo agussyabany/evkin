@@ -272,14 +272,15 @@ public function kirim(Request $request, $id)
 }
 
             public function suratJalan($id)
-        {
+            {
             $permintaan = Permintaan::with([
-                'details.bahan.satuan',
-                'ipa',
-                'user',
-                'logs.user',
-                'logs.statusRelasi'
-            ])->findOrFail($id);
+            'details.bahan.satuan',
+            'details.keterangans',
+            'ipa',
+            'user',
+            'logs.user',
+            'logs.statusRelasi',
+             ])->findOrFail($id);
 
             // Ambil penandatangan dari LOG
             $asmenIpa = $permintaan->logs

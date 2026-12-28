@@ -5,6 +5,7 @@ namespace App\Models\Ipa\Kimia;
 use App\Models\Gudang\Bahan;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Ipa\Kimia\GudangPermintaanKeterangan;
 
 class PermintaanDetail extends Model
 {

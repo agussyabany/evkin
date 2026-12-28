@@ -62,7 +62,7 @@
                                                     'DISETUJUI ASMAN GUDANG'   => 'badge-info',
                                                     'DIKIRIM'                  => 'badge-primary',
                                                     'DITERIMA'                 => 'badge-success',
-                                                    default                    => 'badge-secondary',
+                                                    default                    => 'badge-primary',
                                                 };
                                             @endphp
 

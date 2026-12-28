@@ -13,8 +13,8 @@ class GudangStokIpaSeeder extends Seeder
             // Ambil 18 IPA (ID 1 sampai 18)
             $ipas = DB::table('ipas')
                 ->whereIn('id', array_merge(
-                    range(1, 18),
-                    [21, 22, 23]
+                    range(1, 20)
+                    
                 ))
                 ->pluck('id');
 

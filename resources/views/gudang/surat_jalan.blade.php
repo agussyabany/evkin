@@ -120,14 +120,18 @@
 
     <table>
         <tr>
-            <td width="20%">No Permintaan</td>
+            <td width="20%"><strong>No Permintaan</strong></td>
             <td>{{ $permintaan->no_permintaan }}</td>
-            <td width="20%">Tanggal</td>
+            <td width="20%"><strong>Tanggal</strong></td>
             <td>{{ $permintaan->created_at->format('d-m-Y') }}</td>
         </tr>
         <tr>
-            <td>IPA Tujuan</td>
-            <td colspan="3">{{ $permintaan->ipa->nama_ipa }}</td>
+            <td width="20%"><strong>IPA TUJUAN</strong></td>
+            <td>{{ $permintaan->ipa->nama_ipa  }}</td>
+            <td width="20%"><strong>KETERANGAN</strong></td>
+            <td>{{ $permintaan->keterangan }}</td>
+            
+            
         </tr>
     </table>
 
@@ -152,7 +156,15 @@
                     <td>{{ $d->real }}</td>
                     <td>{{ $d->bahan->satuan->nama_satuan }}</td>
                     <td>{{ $d->real * $d->bahan->ukuran }}</td>
-                    <td>{{ $d->ket }}</td>
+                    <td>
+                        @forelse ($d->keterangans as $ket)
+                            <div>
+                                {{ $ket->keterangan ?? '-' }}
+                            </div>
+                        @empty
+                            -
+                        @endforelse
+                    </td>
                 </tr>
             @endforeach
         </tbody>
